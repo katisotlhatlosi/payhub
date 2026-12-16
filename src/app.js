@@ -8,6 +8,7 @@ const paymentMethodsRouter = require('./routes/paymentMethods');
 const chargesRouter = require('./routes/charges');
 const refundsRouter = require('./routes/refunds');
 const transactionsRouter = require('./routes/transactions');
+const payoutsRouter = require('./routes/payouts');
 const analyticsRouter = require('./routes/analytics');
 const webhooksRouter = require('./routes/webhooks');
 
@@ -48,6 +49,7 @@ app.use('/api', paymentMethodsRouter);
 app.use('/api/charges', chargesRouter);
 app.use('/api/refunds', refundsRouter);
 app.use('/api/transactions', transactionsRouter);
+app.use('/api/payouts', payoutsRouter);
 app.use('/api/analytics', analyticsRouter);
 app.use('/api/webhooks', webhooksRouter);
 

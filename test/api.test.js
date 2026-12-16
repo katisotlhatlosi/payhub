@@ -172,4 +172,24 @@ test('Complete Payment Lifecycle: Customer -> Card -> Charge -> Refund -> Ledger
   assert.strictEqual(analyticsRes.body.data.failed_charges, 1);
   assert.strictEqual(analyticsRes.body.data.gross_volume_cents, 5000);
   assert.strictEqual(analyticsRes.body.data.refunded_volume_cents, 2000);
+
+  // 9. Payout Disbursement (e.g. Loan payout or Share-out)
+  const payoutRes = await request('/api/payouts', {
+    method: 'POST',
+    body: {
+      customer_id: customerId,
+      amount: 1500,
+      currency: 'LSL',
+      destination_type: 'm-pesa',
+      destination_number: '+266 5800 1234',
+      description: 'Mokhatlo SILC Loan Disbursal',
+    },
+  });
+  assert.strictEqual(payoutRes.status, 201);
+  assert.strictEqual(payoutRes.body.data.status, 'succeeded');
+  assert.ok(payoutRes.body.data.id.startsWith('po_'));
+
+  const getPayoutRes = await request(`/api/payouts/${payoutRes.body.data.id}`);
+  assert.strictEqual(getPayoutRes.status, 200);
+  assert.strictEqual(getPayoutRes.body.data.amount, 1500);
 });

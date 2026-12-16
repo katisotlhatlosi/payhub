@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS refunds (
 
 CREATE TABLE IF NOT EXISTS transactions (
     id TEXT PRIMARY KEY,
-    type TEXT NOT NULL CHECK(type IN ('charge', 'refund', 'adjustment')),
+    type TEXT NOT NULL CHECK(type IN ('charge', 'refund', 'adjustment', 'payout')),
     source_id TEXT NOT NULL,
     customer_id TEXT NOT NULL REFERENCES customers(id) ON DELETE RESTRICT,
     amount INTEGER NOT NULL, -- in cents (positive for credit, negative for debit)
@@ -62,6 +62,21 @@ CREATE TABLE IF NOT EXISTS transactions (
     currency TEXT NOT NULL,
     status TEXT NOT NULL,
     description TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS payouts (
+    id TEXT PRIMARY KEY,
+    customer_id TEXT NOT NULL REFERENCES customers(id) ON DELETE RESTRICT,
+    amount INTEGER NOT NULL CHECK (amount > 0), -- in cents
+    currency TEXT NOT NULL DEFAULT 'LSL',
+    destination_type TEXT NOT NULL DEFAULT 'm-pesa',
+    destination_number TEXT,
+    status TEXT NOT NULL CHECK(status IN ('pending', 'succeeded', 'failed')),
+    description TEXT,
+    failure_code TEXT,
+    failure_message TEXT,
+    metadata TEXT, -- JSON string
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -90,4 +105,6 @@ CREATE INDEX IF NOT EXISTS idx_charges_created ON charges(created_at);
 CREATE INDEX IF NOT EXISTS idx_refunds_charge ON refunds(charge_id);
 CREATE INDEX IF NOT EXISTS idx_transactions_customer ON transactions(customer_id);
 CREATE INDEX IF NOT EXISTS idx_transactions_created ON transactions(created_at);
+CREATE INDEX IF NOT EXISTS idx_payouts_customer ON payouts(customer_id);
+CREATE INDEX IF NOT EXISTS idx_payouts_created ON payouts(created_at);
 CREATE INDEX IF NOT EXISTS idx_webhook_events_created ON webhook_events(created_at);
